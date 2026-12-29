@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>القدرات العامة - سديد</title>
+    <!-- خط Cairo العربي من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- مكتبة Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        sadeed: {
+                            bg: '#0f171e',
+                            bgDeep: '#141c24',
+                            card: '#1c2731',
+                            border: '#283541',
+                            green: '#1c8c53',
+                            greenHover: '#24a162',
+                            ringGreen: '#52c48a',
+                            muted: '#94a3b8'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #0b1116;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* إخفاء شريط التمرير مع الحفاظ على التمرير */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* حركة ناعمة للنافذة المنبثقة */
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.95) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-modal {
+            animation: modalFadeIn 0.22s ease-out;
+        }
+        /* تنسيق حلقة التقدم الدائرية */
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.6s ease-in-out;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex justify-center items-start md:py-6 text-white">
+
+    <!-- إطار التطبيق المتجاوب للجوال -->
+    <div class="w-full max-w-md min-h-screen md:min-h-[844px] md:rounded-[2rem] bg-sadeed-bg md:border md:border-sadeed-border md:shadow-2xl flex flex-col relative overflow-hidden">
+
+        <!-- ======================= -->
+        <!-- 1) شاشة النتائج (القدرات العامة) -->
+        <!-- ======================= -->
+        <section id="resultsView" class="flex flex-col flex-1 min-h-screen md:min-h-[844px]">
+            <!-- الشريط العلوي (الهيدر) مع زر الرجوع -->
+            <header class="px-4 pt-5 pb-3 bg-sadeed-bgDeep border-b border-sadeed-border/70 sticky top-0 z-20 space-y-3">
+                <div class="flex items-center justify-between gap-3">
+                    <!-- زر الرجوع إلى الصفحة الرئيسية للخدمة -->
+                    <button
+                        type="button"
+                        onclick="navigateTo('home')"
+                        class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sadeed-card border border-sadeed-border text-slate-200 hover:text-white hover:border-sadeed-ringGreen/60 active:scale-95 transition text-sm font-semibold"
+                        aria-label="رجوع إلى الصفحة الرئيسية للخدمة">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                        </svg>
+                        <span>رجوع</span>
+                    </button>
+                    <span class="text-xs font-semibold text-sadeed-ringGreen bg-sadeed-green/15 border border-sadeed-green/30 px-2.5 py-1 rounded-full">نتائج الاختبارات</span>
+                </div>
+
+                <!-- قائمة منسدلة شكلية مطابقة للتطبيق -->
+                <div class="w-full rounded-xl border border-sadeed-border bg-sadeed-card/80 px-4 py-2.5 flex items-center justify-between">
+                    <h1 class="text-base font-bold text-white">القدرات العامة</h1>
+                    <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </div>
+            </header>
+
+            <!-- المحتوى الرئيسي -->
+            <main class="flex-1 overflow-y-auto no-scrollbar px-4 pt-4 pb-8">
+
+                <!-- عدد النتائج (محاذاة لليسار كما في الصورة) -->
+                <div class="flex items-center justify-end mb-4">
+                    <span class="text-sm font-semibold text-slate-200">3 نتائج</span>
+                </div>
+
+                <!-- قائمة بطاقات النتائج -->
+                <div id="resultsContainer" class="space-y-4">
+                    <!-- يتم توليد البطاقات عبر JavaScript -->
+                </div>
+
+                <!-- تذييل بسيط -->
+                <footer class="mt-8 pt-4 border-t border-sadeed-border/60 text-center">
+                    <p class="text-xs text-slate-400">منصة سديد لخدمات الاختبارات والقياسات</p>
+                </footer>
+            </main>
+        </section>
+
+        <!-- ======================= -->
+        <!-- 2) الصفحة الرئيسية للخدمة -->
+        <!-- ======================= -->
+        <section id="homeView" class="hidden flex-col flex-1 min-h-screen md:min-h-[844px]">
+            <!-- رأس الصفحة الرئيسية -->
+            <header class="px-5 pt-6 pb-4 bg-sadeed-bgDeep border-b border-sadeed-border/70 sticky top-0 z-20 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-sadeed-green/20 border border-sadeed-green/40 flex items-center justify-center text-sadeed-ringGreen font-extrabold text-lg">
+                        س
+                    </div>
+                    <div>
+                        <h1 class="text-base font-bold text-white leading-tight">سديد</h1>
+                        <p class="text-[11px] text-slate-400">الخدمات الإلكترونية للطلاب</p>
+                    </div>
+                </div>
+                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-sadeed-card border border-sadeed-border text-slate-300">
+                    الوضع الداكن
+                </span>
+            </header>
+
+            <!-- محتوى الصفحة الرئيسية -->
+            <main class="flex-1 overflow-y-auto no-scrollbar px-4 pt-5 pb-8 space-y-5">
+                <!-- بطاقة ترحيب وملخص الطالب -->
+                <div class="bg-gradient-to-l from-sadeed-card to-sadeed-bgDeep border border-sadeed-border rounded-2xl p-5 shadow-lg">
+                    <div class="flex items-center justify-between gap-3 mb-4">
+                        <div>
+                            <p class="text-xs text-sadeed-ringGreen font-semibold mb-1">مرحباً بك</p>
+                            <h2 class="text-lg font-bold text-white">ملخص اختباراتك</h2>
+                        </div>
+                        <div class="w-11 h-11 rounded-2xl bg-sadeed-green/15 border border-sadeed-green/30 flex items-center justify-center text-sadeed-ringGreen">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="rounded-xl bg-sadeed-bg/80 border border-sadeed-border/80 p-3.5 text-center">
+                            <p class="text-xs text-slate-400 mb-1">عدد الاختبارات</p>
+                            <p class="text-2xl font-extrabold text-white">3</p>
+                        </div>
+                        <div class="rounded-xl bg-sadeed-bg/80 border border-sadeed-border/80 p-3.5 text-center">
+                            <p class="text-xs text-slate-400 mb-1">أعلى درجة</p>
+                            <p class="text-2xl font-extrabold text-sadeed-ringGreen">74</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- شبكة الخدمات الإلكترونية -->
+                <div>
+                    <div class="flex items-center justify-between mb-3 px-1">
+                        <h3 class="text-sm font-bold text-slate-200">الخدمات المتاحة</h3>
+                        <span class="text-xs text-slate-400">اختر الخدمة</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-3">
+                        <!-- بطاقة نتائج القدرات العامة (تفتح صفحة النتائج) -->
+                        <button
+                            type="button"
+                            onclick="navigateTo('results')"
+                            class="w-full text-right bg-sadeed-card hover:bg-sadeed-card/90 border border-sadeed-green/50 rounded-2xl p-4 flex items-center justify-between gap-4 shadow-md active:scale-[0.99] transition group">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-12 h-12 rounded-xl bg-sadeed-green/20 border border-sadeed-green/40 flex items-center justify-center text-sadeed-ringGreen shrink-0">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-white group-hover:text-sadeed-ringGreen transition">نتائج القدرات العامة</h4>
+                                    <p class="text-xs text-slate-400 mt-0.5">عرض الدرجات والتواريخ والأرقام المرجعية (3 نتائج)</p>
+                                </div>
+                            </div>
+                            <svg class="w-5 h-5 text-sadeed-ringGreen shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                            </svg>
+                        </button>
+
+                        <!-- بطاقات خدمات إضافية (تنبيه بسيط) -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <button
+                                type="button"
+                                onclick="showToast('خدمة مواعيد الاختبارات غير متاحة في النسخة التجريبية')"
+                                class="text-right bg-sadeed-card border border-sadeed-border hover:border-slate-500 rounded-2xl p-4 active:scale-[0.98] transition">
+                                <div class="w-10 h-10 rounded-xl bg-sadeed-bgDeep border border-sadeed-border flex items-center justify-center text-slate-300 mb-3">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                        <rect x="3" y="4" width="18" height="18" rx="2"/>
+                                        <line x1="16" y1="2" x2="16" y2="6"/>
+                                        <line x1="8" y1="2" x2="8" y2="6"/>
+                                        <line x1="3" y1="10" x2="21" y2="10"/>
+                                    </svg>
+                                </div>
+                                <h4 class="text-sm font-bold text-white">مواعيد الاختبارات</h4>
+                                <p class="text-[11px] text-slate-400 mt-1">الحجوزات والمواعيد القادمة</p>
+                            </button>
+
+                            <button
+                                type="button"
+                                onclick="showToast('خدمة طلب تعديل أو اعتراض غير متاحة في النسخة التجريبية')"
+                                class="text-right bg-sadeed-card border border-sadeed-border hover:border-slate-500 rounded-2xl p-4 active:scale-[0.98] transition">
+                                <div class="w-10 h-10 rounded-xl bg-sadeed-bgDeep border border-sadeed-border flex items-center justify-center text-slate-300 mb-3">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                    </svg>
+                                </div>
+                                <h4 class="text-sm font-bold text-white">طلب تعديل أو اعتراض</h4>
+                                <p class="text-[11px] text-slate-400 mt-1">مراجعة النتائج والاستفسارات</p>
+                            </button>
+                        </div>
+
+                        <button
+                            type="button"
+                            onclick="showToast('خدمة الشهادات والتقارير غير متاحة في النسخة التجريبية')"
+                            class="w-full text-right bg-sadeed-card border border-sadeed-border hover:border-slate-500 rounded-2xl p-4 flex items-center justify-between gap-3 active:scale-[0.99] transition">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-sadeed-bgDeep border border-sadeed-border flex items-center justify-center text-slate-300 shrink-0">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-white">الشهادات والتقارير</h4>
+                                    <p class="text-[11px] text-slate-400">تحميل إشعارات الدرجات المعتمدة</p>
+                                </div>
+                            </div>
+                            <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- شريط تقييم الخدمة مطابق لطابع سديد -->
+                <footer class="pt-4 mt-4 border-t border-sadeed-border/70">
+                    <div class="bg-sadeed-bgDeep border border-sadeed-border rounded-2xl p-4 flex flex-col items-center gap-2 text-center">
+                        <p class="text-xs text-slate-300 font-semibold">تم تقييم هذه الخدمة بمتوسط 4.8</p>
+                        <div class="flex items-center gap-1 text-amber-400">
+                            <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.958a1 1 0 00.95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.448a1 1 0 00-.364 1.118l1.287 3.957c.3.922-.755 1.688-1.54 1.118l-3.368-2.448a1 1 0 00-1.175 0l-3.368 2.448c-.784.57-1.838-.196-1.539-1.118l1.287-3.957a1 1 0 00-.364-1.118L2.063 9.385c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 00.95-.69l1.286-3.958z"/></svg>
+                            <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.958a1 1 0 00.95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.448a1 1 0 00-.364 1.118l1.287 3.957c.3.922-.755 1.688-1.54 1.118l-3.368-2.448a1 1 0 00-1.175 0l-3.368 2.448c-.784.57-1.838-.196-1.539-1.118l1.287-3.957a1 1 0 00-.364-1.118L2.063 9.385c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 00.95-.69l1.286-3.958z"/></svg>
+                            <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.958a1 1 0 00.95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.448a1 1 0 00-.364 1.118l1.287 3.957c.3.922-.755 1.688-1.54 1.118l-3.368-2.448a1 1 0 00-1.175 0l-3.368 2.448c-.784.57-1.838-.196-1.539-1.118l1.287-3.957a1 1 0 00-.364-1.118L2.063 9.385c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 00.95-.69l1.286-3.958z"/></svg>
+                            <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.958a1 1 0 00.95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.448a1 1 0 00-.364 1.118l1.287 3.957c.3.922-.755 1.688-1.54 1.118l-3.368-2.448a1 1 0 00-1.175 0l-3.368 2.448c-.784.57-1.838-.196-1.539-1.118l1.287-3.957a1 1 0 00-.364-1.118L2.063 9.385c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 00.95-.69l1.286-3.958z"/></svg>
+                            <svg class="w-4 h-4 text-slate-600 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.958a1 1 0 00.95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.448a1 1 0 00-.364 1.118l1.287 3.957c.3.922-.755 1.688-1.54 1.118l-3.368-2.448a1 1 0 00-1.175 0l-3.368 2.448c-.784.57-1.838-.196-1.539-1.118l1.287-3.957a1 1 0 00-.364-1.118L2.063 9.385c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 00.95-.69l1.286-3.958z"/></svg>
+                        </div>
+                        <span class="text-[11px] text-slate-400">2770 تقييم · منصة سديد لخدمات الاختبارات</span>
+                    </div>
+                </footer>
+            </main>
+        </section>
+
+        <!-- رسالة تنبيه سريعة (Toast) -->
+        <div id="toastMessage" class="hidden fixed md:absolute bottom-6 left-1/2 -translate-x-1/2 z-50 bg-sadeed-card border border-sadeed-border text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-2xl whitespace-nowrap">
+        </div>
+
+        <!-- نافذة تفاصيل النتيجة المنبثقة (Modal) -->
+        <div id="detailsModal" class="hidden fixed md:absolute inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="w-full max-w-sm bg-sadeed-card border border-sadeed-border rounded-2xl shadow-2xl overflow-hidden animate-modal">
+                <!-- رأس النافذة -->
+                <div class="px-5 py-4 border-b border-sadeed-border flex items-center justify-between bg-sadeed-bgDeep">
+                    <h2 class="text-base font-bold text-white">تفاصيل النتيجة</h2>
+                    <button onclick="closeModal()" class="p-1.5 rounded-lg bg-sadeed-card hover:bg-sadeed-border text-slate-300 hover:text-white transition" aria-label="إغلاق">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- جسم النافذة -->
+                <div class="p-5 space-y-4">
+                    <div class="flex items-center gap-4">
+                        <div id="modalRingContainer" class="shrink-0"></div>
+                        <h3 id="modalTitle" class="text-sm font-bold text-white leading-relaxed"></h3>
+                    </div>
+
+                    <div class="space-y-3 pt-2 border-t border-sadeed-border/70 text-sm">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-slate-400">الدرجة الكلية</span>
+                            <span id="modalScore" class="font-bold text-sadeed-ringGreen text-base"></span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-slate-400">آلية الاختبار</span>
+                            <span id="modalMode" class="font-semibold text-white"></span>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <span class="text-slate-400">تاريخ الاختبار</span>
+                            <span id="modalDate" class="font-semibold text-white text-left" dir="ltr"></span>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <span class="text-slate-400">الرقم المرجعي للموعد</span>
+                            <span id="modalAppointmentRef" class="font-semibold text-white text-left tracking-wide" dir="ltr"></span>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <span class="text-slate-400">الرقم المرجعي للنتيجة</span>
+                            <span id="modalResultRef" class="font-semibold text-white text-left tracking-wide" dir="ltr"></span>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 flex gap-2">
+                        <button onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-sadeed-green hover:bg-sadeed-greenHover text-white font-bold text-sm transition">
+                            إغلاق
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- بيانات اختبارات القدرات العامة الثلاثة المطلوبة ---
+        const examResults = [
+            {
+                id: 1,
+                title: 'اختبار القدرات العامة التخصصات العلمية (على الحاسب الآلي) - طلاب',
+                score: 61,
+                mode: 'رقمي',
+                dateDisplay: '2026/03/29 م - 1447/10/10 هـ',
+                appointmentRef: '#263650839824',
+                resultRef: '22rl4vRukJkvFE'
+            },
+            {
+                id: 2,
+                title: 'اختبار القدرات العامة التخصصات العلمية (على الحاسب الآلي) طلاب',
+                score: 58,
+                mode: 'رقمي',
+                dateDisplay: '2026/07/21 م - 1448/02/07 هـ',
+                appointmentRef: '#268148494832',
+                resultRef: '22rl4vRxwW75Zo'
+            },
+            {
+                id: 3,
+                title: 'اختبار القدرات العامة التخصصات العلمية (على الحاسب الآلي) - طلاب',
+                score: 74,
+                mode: 'رقمي',
+                dateDisplay: '2026/12/06 م - 1448/06/26 هـ',
+                appointmentRef: '#260966731845',
+                resultRef: '22rl4vRzxEkpFM'
+            }
+        ];
+
+        // --- دالة إنشاء حلقة التقدم الدائرية التناسبية (SVG) ---
+        function createProgressRing(score, size = 68) {
+            const strokeWidth = 6.5;
+            const radius = (size - strokeWidth * 2) / 2;
+            const circumference = 2 * Math.PI * radius;
+            const offset = circumference - (score / 100) * circumference;
+
+            // حساب إحداثي نقطة النهاية لإظهار الدائرة الصغيرة في نهاية الشريط كما في الصورة
+            const angleRad = ((score / 100) * 360 - 90) * (Math.PI / 180);
+            const endX = size / 2 + radius * Math.cos(angleRad);
+            const endY = size / 2 + radius * Math.sin(angleRad);
+
+            // نقطة البداية (أعلى المنتصف)
+            const startX = size / 2;
+            const startY = size / 2 - radius;
+
+            return `
+                <div class="relative flex items-center justify-center shrink-0" style="width:${size}px; height:${size}px;">
+                    <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+                        <!-- المسار الخلفي الأبيض/الرمادي الفاتح -->
+                        <circle
+                            cx="${size / 2}"
+                            cy="${size / 2}"
+                            r="${radius}"
+                            fill="transparent"
+                            stroke="#d8e2e9"
+                            stroke-width="${strokeWidth}"
+                        />
+                        <!-- شريط النسبة الأخضر -->
+                        <circle
+                            class="progress-ring-circle"
+                            cx="${size / 2}"
+                            cy="${size / 2}"
+                            r="${radius}"
+                            fill="transparent"
+                            stroke="#47b87e"
+                            stroke-width="${strokeWidth}"
+                            stroke-linecap="round"
+                            stroke-dasharray="${circumference}"
+                            stroke-dashoffset="${offset}"
+                        />
+                        <!-- نقطة البداية البيضاء -->
+                        <circle cx="${startX}" cy="${startY}" r="3.2" fill="#ffffff" />
+                        <!-- نقطة النهاية البيضاء بحواف خضراء -->
+                        <circle cx="${endX}" cy="${endY}" r="4.5" fill="#ffffff" stroke="#47b87e" stroke-width="2" />
+                    </svg>
+                    <span class="absolute text-white font-bold text-base leading-none">${score}</span>
+                </div>
+            `;
+        }
+
+        // --- عرض البطاقات في الصفحة ---
+        const container = document.getElementById('resultsContainer');
+        container.innerHTML = examResults.map(item => `
+            <article class="bg-sadeed-card border border-sadeed-border rounded-2xl p-5 shadow-lg">
+                <!-- الجزء العلوي: العنوان يميناً وحلقة النتيجة يساراً -->
+                <div class="flex items-start justify-between gap-4 pb-4 border-b border-sadeed-border/80">
+                    <h2 class="text-[17px] font-bold text-white leading-snug flex-1 text-right">
+                        ${item.title}
+                    </h2>
+                    ${createProgressRing(item.score, 68)}
+                </div>
+
+                <!-- تفاصيل البطاقة -->
+                <div class="pt-4 space-y-4">
+                    <!-- آلية الاختبار -->
+                    <div>
+                        <div class="flex items-center gap-2 text-slate-300 text-xs mb-1">
+                            <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                                <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                                <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                                <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                            </svg>
+                            <span>آلية الاختبار</span>
+                        </div>
+                        <div class="text-sm font-bold text-white pr-6">${item.mode}</div>
+                    </div>
+
+                    <!-- تاريخ الاختبار -->
+                    <div>
+                        <div class="flex items-center gap-2 text-slate-300 text-xs mb-1">
+                            <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                <line x1="16" y1="2" x2="16" y2="6"/>
+                                <line x1="8" y1="2" x2="8" y2="6"/>
+                                <line x1="3" y1="10" x2="21" y2="10"/>
+                            </svg>
+                            <span>تاريخ الاختبار</span>
+                        </div>
+                        <div class="text-sm font-bold text-white pr-6" dir="ltr" style="text-align: right;">${item.dateDisplay}</div>
+                    </div>
+
+                    <!-- الرقم المرجعي للموعد -->
+                    <div>
+                        <div class="flex items-center gap-2 text-slate-300 text-xs mb-1">
+                            <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 5v14M7 5v14M11 5v14M15 5v14M19 5v14M21 5v14"/>
+                            </svg>
+                            <span>الرقم المرجعي للموعد</span>
+                        </div>
+                        <div class="text-sm font-bold text-white pr-6 tracking-wide" dir="ltr" style="text-align: right;">${item.appointmentRef}</div>
+                    </div>
+
+                    <!-- الرقم المرجعي للنتيجة -->
+                    <div>
+                        <div class="flex items-center gap-2 text-slate-300 text-xs mb-1">
+                            <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 5v14M7 5v14M11 5v14M15 5v14M19 5v14M21 5v14"/>
+                            </svg>
+                            <span>الرقم المرجعي للنتيجة</span>
+                        </div>
+                        <div class="text-sm font-bold text-white pr-6 tracking-wide" dir="ltr" style="text-align: right;">${item.resultRef}</div>
+                    </div>
+                </div>
+
+                <!-- زر تفاصيل النتيجة الأخضر (محاذاة لليسار كما في الصورة) -->
+                <div class="mt-5 flex justify-end">
+                    <button
+                        onclick="openModal(${item.id})"
+                        class="bg-sadeed-green hover:bg-sadeed-greenHover active:scale-[0.98] text-white font-bold text-sm px-5 py-2.5 rounded-lg flex items-center gap-2 shadow-md transition">
+                        <span>تفاصيل النتيجة</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                        </svg>
+                    </button>
+                </div>
+            </article>
+        `).join('');
+
+        // --- فتح وإغلاق نافذة التفاصيل ---
+        const detailsModal = document.getElementById('detailsModal');
+
+        window.openModal = function(id) {
+            const item = examResults.find(e => e.id === id);
+            if (!item) return;
+
+            document.getElementById('modalRingContainer').innerHTML = createProgressRing(item.score, 64);
+            document.getElementById('modalTitle').textContent = item.title;
+            document.getElementById('modalScore').textContent = `${item.score} من 100`;
+            document.getElementById('modalMode').textContent = item.mode;
+            document.getElementById('modalDate').textContent = item.dateDisplay;
+            document.getElementById('modalAppointmentRef').textContent = item.appointmentRef;
+            document.getElementById('modalResultRef').textContent = item.resultRef;
+
+            detailsModal.classList.remove('hidden');
+        };
+
+        window.closeModal = function() {
+            detailsModal.classList.add('hidden');
+        };
+
+        // إغلاق النافذة عند الضغط خارجها
+        detailsModal.addEventListener('click', (e) => {
+            if (e.target === detailsModal) closeModal();
+        });
+
+        // --- التنقل بين صفحة النتائج والصفحة الرئيسية للخدمة ---
+        const resultsView = document.getElementById('resultsView');
+        const homeView = document.getElementById('homeView');
+        const toastEl = document.getElementById('toastMessage');
+        let toastTimer = null;
+
+        function renderView(view) {
+            if (view === 'home') {
+                resultsView.classList.add('hidden');
+                resultsView.classList.remove('flex');
+                homeView.classList.remove('hidden');
+                homeView.classList.add('flex');
+            } else {
+                homeView.classList.add('hidden');
+                homeView.classList.remove('flex');
+                resultsView.classList.remove('hidden');
+                resultsView.classList.add('flex');
+            }
+            window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+
+        window.navigateTo = function(view) {
+            renderView(view);
+            const targetHash = view === 'home' ? '#home' : '#results';
+            if (window.location.hash !== targetHash) {
+                history.pushState({ view }, '', targetHash);
+            }
+        };
+
+        // دعم زر الرجوع في متصفح الجوال (Safari)
+        window.addEventListener('popstate', (event) => {
+            const view = (event.state && event.state.view)
+                ? event.state.view
+                : (window.location.hash === '#home' ? 'home' : 'results');
+            renderView(view);
+        });
+
+        // تهيئة الحالة عند فتح الصفحة (البدء على صفحة النتائج ليظهر زر الرجوع فوراً)
+        (function initNavigation() {
+            const initialView = window.location.hash === '#home' ? 'home' : 'results';
+            renderView(initialView);
+            if (!history.state || !history.state.view) {
+                if (initialView === 'results') {
+                    // وضع الصفحة الرئيسية في السجل قبل النتائج حتى يعمل زر الرجوع في Safari
+                    history.replaceState({ view: 'home' }, '', '#home');
+                    history.pushState({ view: 'results' }, '', '#results');
+                } else {
+                    history.replaceState({ view: 'home' }, '', '#home');
+                }
+            }
+        })();
+
+        // إظهار رسالة تنبيه مؤقتة للبطاقات الأخرى
+        window.showToast = function(message) {
+            toastEl.textContent = message;
+            toastEl.classList.remove('hidden');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastEl.classList.add('hidden');
+            }, 2600);
+        };
+    </script>
+</body>
+</html>
